@@ -9,7 +9,7 @@
 source "$HELPER_SCRIPTS"/etc-environment.sh
 
 LEIN_BIN=/usr/local/bin/lein
-curl -fsSL https://raw.githubusercontent.com/technomancy/leiningen/stable/bin/lein > $LEIN_BIN
+curl -fsSL https://raw.githubusercontent.com/technomancy/leiningen/2.12.0/bin/lein > $LEIN_BIN
 chmod 0755 $LEIN_BIN
 
 # Run lein to trigger self-install
