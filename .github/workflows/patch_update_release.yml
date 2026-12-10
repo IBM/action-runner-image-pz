@@ -9,6 +9,10 @@ on:
       - 'patches/runner-sdk8-*.patch'
       - 'patches/last_processed_tag.txt'
 
+# The repo's default GITHUB_TOKEN is read-only; the job pushes the regenerated patches.
+permissions:
+  contents: write
+
 jobs:
   update-patches:
     runs-on: ubuntu-latest
