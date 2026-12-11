@@ -94,7 +94,10 @@ run_setup() {
     # Execute using sudo bash -c, preserving GITHUB_TOKEN if set
     # The first argument after the script string ('bash') becomes $0 inside the new shell.
     # The subsequent arguments ("${script_args[@]}") become $1, $2, $3, etc.
-    sudo ${GITHUB_TOKEN:+GITHUB_TOKEN="${GITHUB_TOKEN}"} bash -c "${inner_script}" bash "${script_args[@]}"
+    # The token passes through the environment (--preserve-env), not as
+    # GITHUB_TOKEN=... on sudo's command line, which every user on the host can read.
+    [[ -z "${GITHUB_TOKEN:-}" ]] || export GITHUB_TOKEN
+    sudo ${GITHUB_TOKEN:+--preserve-env=GITHUB_TOKEN} bash -c "${inner_script}" bash "${script_args[@]}"
 }
 
 

@@ -221,10 +221,14 @@ build_image() {
   lxc file push --mode 0644 "${BUILD_PREREQS_PATH}/assets/01-nodoc" "${BUILD_CONTAINER}/etc/dpkg/dpkg.cfg.d/01-nodoc"
 
   msg "Running setup_install.sh (as root)"
+  # GITHUB_TOKEN goes in on stdin, not as --env: every user on the host can read
+  # a command line (ps, /proc/<pid>/cmdline) for as long as the build runs.
   # shellcheck disable=SC1073
   # shellcheck disable=SC2154
-  if ! lxc exec "${BUILD_CONTAINER}" --user 0 --group 0 ${GITHUB_TOKEN:+--env GITHUB_TOKEN="${GITHUB_TOKEN}"} -- \
-    bash -c 'exec "$@"' _ "${helper_script_folder}/setup_install.sh" "${clean_args[@]}" "${forward_args[@]}"; then
+  # shellcheck disable=SC2016 # expanded by the shell in the build environment
+  if ! printf '%s\n' "${GITHUB_TOKEN:-}" | lxc exec "${BUILD_CONTAINER}" --user 0 --group 0 -- \
+    bash -c 'IFS= read -r GITHUB_TOKEN; if [ -n "$GITHUB_TOKEN" ]; then export GITHUB_TOKEN; else unset GITHUB_TOKEN; fi; exec "$@"' \
+    _ "${helper_script_folder}/setup_install.sh" "${clean_args[@]}" "${forward_args[@]}"; then
 
     msg "!!! The installation script inside the container failed. Triggering cleanup. !!!" >&2
     return 1 # Exit with an error code to trigger the trap and signal failure

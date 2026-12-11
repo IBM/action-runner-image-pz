@@ -53,6 +53,18 @@ get_toolset_value() {
     echo "$(jq -r "$query" "$toolset_path")"
 }
 
+# curl, with GITHUB_TOKEN (when set) as a bearer token. The header reaches curl
+# as a file on a pipe (-H @file, curl 7.55+), not as -H "Authorization: ...":
+# every user on the host can read a command line, including the command lines
+# of processes in a build container.
+curl_github() {
+    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+        curl -H @<(printf 'Authorization: Bearer %s\n' "$GITHUB_TOKEN") "$@"
+    else
+        curl "$@"
+    fi
+}
+
 # Unauthenticated api.github.com requests are limited to 60 per hour per source IP,
 # so one refused request would otherwise kill the whole build.
 get_github_api_json() {
@@ -65,7 +77,7 @@ get_github_api_json() {
     interval=15
 
     for ((retries=5; retries>0; retries--)); do
-        if http_code=$(curl -sSL ${GITHUB_TOKEN:+-H "Authorization: Bearer ${GITHUB_TOKEN}"} -o "$response_path" -w '%{http_code}' "$url"); then
+        if http_code=$(curl_github -sSL -o "$response_path" -w '%{http_code}' "$url"); then
             if [ "$http_code" -eq 200 ]; then
                 cat "$response_path"
                 rm -f "$response_path"

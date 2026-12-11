@@ -3,7 +3,13 @@
 ##  File:  configure-image-data.sh
 ##  Desc:  Create a file with image data and documentation links
 ################################################################################
+
 # shellcheck disable=SC2153
+
+# Source the helpers for curl_github
+# shellcheck disable=SC1091
+source "$HELPER_SCRIPTS"/install.sh
+
 imagedata_file="$IMAGEDATA_FILE"
 image_version="$IMAGE_VERSION"
 image_version_major=${image_version/.*/} # Extract the major version
@@ -20,10 +26,10 @@ REPO_OWNER="IBM"
 REPO_NAME="action-runner-image-pz"
 BRANCH="main"
 
-api_release_response=$(curl -s ${GITHUB_TOKEN:+-H "Authorization: Bearer ${GITHUB_TOKEN}"} "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest")
+api_release_response=$(curl_github -s "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest")
 git_tag=$(echo "$api_release_response" | jq -r .tag_name)
 
-build_sha=$(curl -s ${GITHUB_TOKEN:+-H "Authorization: Bearer ${GITHUB_TOKEN}"} "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/${BRANCH}" | jq -r .sha)
+build_sha=$(curl_github -s "https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/${BRANCH}" | jq -r .sha)
 
 github_url="https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/${BRANCH}/images"
 software_url="${github_url}/centos/toolsets/toolset-${image_version_major}${image_version_minor}.json"

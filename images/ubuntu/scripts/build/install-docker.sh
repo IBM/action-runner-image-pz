@@ -174,7 +174,7 @@ if ! is_ppc64le && ! is_s390x; then
 
     # Download amazon-ecr-credential-helper
     aws_latest_release_url="https://api.github.com/repos/awslabs/amazon-ecr-credential-helper/releases/latest"
-    aws_helper_url=$(curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer ${GITHUB_TOKEN}"} "${aws_latest_release_url}" | jq -r '.body' | awk -F'[()]' '/linux-'"${docker_arch}"'/ {print $2}')
+    aws_helper_url=$(curl_github -fsSL "${aws_latest_release_url}" | jq -r '.body' | awk -F'[()]' '/linux-'"${docker_arch}"'/ {print $2}')
     aws_helper_binary_path=$(download_with_retry "$aws_helper_url")
 
     # Supply chain security - amazon-ecr-credential-helper
