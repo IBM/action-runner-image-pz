@@ -53,6 +53,18 @@ get_toolset_value() {
     echo "$(jq -r "$query" "$toolset_path")"
 }
 
+# curl, with GITHUB_TOKEN (when set) as a bearer token. The header reaches curl
+# as a file on a pipe (-H @file, curl 7.55+), not as -H "Authorization: ...":
+# every user on the host can read a command line, including the command lines
+# of processes in a build container.
+curl_github() {
+    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+        curl -H @<(printf 'Authorization: Bearer %s\n' "$GITHUB_TOKEN") "$@"
+    else
+        curl "$@"
+    fi
+}
+
 get_github_releases_by_version() {
     local repo=$1
     local version=${2:-".+"}
@@ -61,7 +73,7 @@ get_github_releases_by_version() {
 
     page_size="100"
 
-    json=$(curl -fsSL ${GITHUB_TOKEN:+-H "Authorization: Bearer ${GITHUB_TOKEN}"} "https://api.github.com/repos/${repo}/releases?per_page=${page_size}")
+    json=$(curl_github -fsSL "https://api.github.com/repos/${repo}/releases?per_page=${page_size}")
 
     if [[ -z "$json" ]]; then
         echo "Failed to get releases" >&2

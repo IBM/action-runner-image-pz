@@ -112,7 +112,7 @@ This runner image supports multiple environments on IBM hardware for a seamless 
     - For Incus, choose the base image source (**Cloud Images** or **Incus Images**).
     - For LXD and Incus, choose the worker category.
 
-Set `GITHUB_TOKEN` in the environment to avoid GitHub API rate limits during the build; `run.sh` passes it through to the build scripts.
+Set `GITHUB_TOKEN` in the environment to avoid GitHub API rate limits during the build; `run.sh` passes it through to the build scripts. The token never goes on a command line, which every user on the build host can read (`ps`), including the command lines of processes in the build container: it moves through the environment and stdin, and build scripts call the GitHub API with `curl_github` (`helpers/install.sh`) rather than `curl -H "Authorization: ..."`.
 
 ### **Non-interactive**
 

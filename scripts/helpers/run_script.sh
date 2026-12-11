@@ -10,9 +10,14 @@ run_script() {
     local env_vars=()
     local env_vars_display=()
 
-    # Always include GITHUB_TOKEN if it's set in the environment
-    if [[ -n "${GITHUB_TOKEN}" ]]; then
-        env_vars+=("GITHUB_TOKEN=${GITHUB_TOKEN}")
+    # Always include GITHUB_TOKEN if it's set in the environment. It passes
+    # through the environment (--preserve-env), not in the bash -c string: a
+    # command line is readable by every user on the host, including the command
+    # lines of processes in a build container.
+    local preserve_env=()
+    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+        export GITHUB_TOKEN
+        preserve_env=(--preserve-env=GITHUB_TOKEN)
         env_vars_display+=("GITHUB_TOKEN=***")
     fi
 
@@ -30,5 +35,5 @@ run_script() {
 
     # Print and execute the script with the environment variables (mask sensitive values in output)
     echo "Executing: $script_path with environment variables: $env_vars_display_string"
-    sudo bash -c "export PATH=/usr/local/bin:/usr/local/sbin:${PATH}; ${env_vars_string} ${script_path}"
+    sudo "${preserve_env[@]}" bash -c "export PATH=/usr/local/bin:/usr/local/sbin:${PATH}; ${env_vars_string} ${script_path}"
 }
