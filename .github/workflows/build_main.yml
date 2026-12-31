@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-26.04-ppc64le
+          - os: ubuntu-26.04-ppc64le-p10
             runner_owner: "ppc64le-hosted"
           - os: ubuntu-26.04-s390x
             runner_owner: "s390x-hosted"
