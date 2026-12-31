@@ -9,13 +9,15 @@ on:
       - 'patches/runner-sdk8-*.patch'
       - 'patches/last_processed_tag.txt'
 
-# The repo's default GITHUB_TOKEN is read-only; the job pushes the regenerated patches.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   update-patches:
     runs-on: ubuntu-latest
+    # The repo's default GITHUB_TOKEN is read-only; the job pushes the regenerated patches.
+    permissions:
+      contents: write
     steps:
     - name: Checkout your repository
       uses: actions/checkout@v5
