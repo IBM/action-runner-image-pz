@@ -9,6 +9,9 @@ on:
     paths: [ "**/*.sh" ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   shellcheck:
     name: Run ShellCheck
